@@ -10,10 +10,26 @@
     <title>Autobroll — AI Video Editor</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts load without blocking the first paint (text shows immediately, then swaps). -->
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      />
+    </noscript>
+    <!-- Open the connection to the video host early so the hero video starts sooner. -->
+    <link rel="preconnect" href="https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev" />
+    <link rel="dns-prefetch" href="https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev" />
+    <!-- Paint the dark background instantly (no white flash before CSS/JS arrive). -->
+    <style>
+      html, body { margin: 0; background: #05070d; color: #f4f1ea; }
+    </style>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
