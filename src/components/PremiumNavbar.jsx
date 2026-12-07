@@ -7,7 +7,23 @@ const AUTOBROLL_LOGO_URL = "/AutoBroll%20blanc%20alpha.png";
 
 export default function PremiumNavbar({ links, brandHref = "#top" }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { language, setLanguage } = useLanguage();
+
+  // Adds a readable backdrop once the page scrolls under the floating header.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setIsScrolled(window.scrollY > 24));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+    };
+  }, []);
 
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -21,7 +37,7 @@ export default function PremiumNavbar({ links, brandHref = "#top" }) {
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <header className="site-header">
+    <header className={`site-header${isScrolled ? " site-header--scrolled" : ""}`}>
       <div className="navbar-shell">
         <a
           className="brand-mark"

@@ -1,5 +1,13 @@
 export const APP_URL = "https://app.autobroll.io";
 
+// Homepage hero: real screen capture of the Punch Text workspace (1080p60, ~1 MB, no audio).
+// Tip: serve it from a custom R2 domain (e.g. media.autobroll.io) in production —
+// r2.dev URLs are rate-limited and skip the Cloudflare cache.
+export const HERO_VIDEO_URL =
+  "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Galerie%20Avant%20et%20Apres/Video%20Dynamic%20Text%20Immo%2060%20Fps.mp4";
+// Optional: a still frame (JPG/WebP) shown while the video loads or when autoplay is blocked.
+export const HERO_POSTER_URL = "";
+
 export const navLinks = [
   { label: "Showcase", href: "#showcase" },
   { label: "Features", href: "#features" },
@@ -48,9 +56,9 @@ export const pricingPlans = [
     price: "$0",
     suffix: "/ month",
     features: [
-      "Explore the interface",
-      "Limited access to the studio",
-      "Perfect for testing Autobroll",
+      "Try the studio on your own video",
+      "Preview captions, B-roll and motion",
+      "Upgrade anytime to export",
     ],
     cta: "Start free",
   },
@@ -158,8 +166,8 @@ export const featurePills = [
 export const galleryCards = [
   {
     id: "gallery-01",
-    label: "Captions",
-    title: "Podcast captions result",
+    label: "AI Director",
+    title: "AI Director result",
     ratio: "portrait",
     beforeVideoUrl: "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Galerie%20Avant%20et%20Apres/avant.mp4",
     afterVideoUrl: "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Galerie%20Avant%20et%20Apres/apres.mp4",

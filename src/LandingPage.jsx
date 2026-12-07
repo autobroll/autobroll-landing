@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import AmbientBackground from "./components/AmbientBackground";
 import PremiumNavbar from "./components/PremiumNavbar";
-import VideoGallery from "./components/VideoGallery";
+import VideoCard from "./components/VideoCard";
 import { DirectorArt, WorkflowArt } from "./components/ImmersiveVisuals";
 import EnterpriseEarlyAccessDialog from "./components/EnterpriseEarlyAccessDialog";
 import "./styles/premium-landing.css";
 import "./styles/enterprise.css";
 import {
   APP_URL,
+  HERO_POSTER_URL,
+  HERO_VIDEO_URL,
   enterprisePlan,
   facelessPanels,
   faqs,
@@ -53,27 +55,30 @@ function SectionIntro({ eyebrow, title, text, align = "left", aside }) {
 }
 
 function HeroPreview() {
-  const videosRef = useRef([]);
   const stageRef = useRef(null);
+  const videoRef = useRef(null);
+  const [isReady, setIsReady] = useState(false);
 
+  // Play only while visible, pause in background tabs and for reduced motion.
   useEffect(() => {
+    const video = videoRef.current;
+    const stage = stageRef.current;
+    if (!video || !stage) return undefined;
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let isVisible = true;
+
     const syncPlayback = () => {
-      if (stageRef.current) {
-        stageRef.current.dataset.moving = String(isVisible && !document.hidden && !mediaQuery.matches);
-      }
-      videosRef.current.forEach((video) => {
-        if (!video) return;
-        if (mediaQuery.matches || !isVisible || document.hidden) video.pause();
-        else video.play().catch(() => {});
-      });
+      const shouldMove = isVisible && !document.hidden && !mediaQuery.matches;
+      stage.dataset.moving = String(shouldMove);
+      if (shouldMove) video.play().catch(() => {});
+      else video.pause();
     };
+
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
       syncPlayback();
     }, { threshold: 0.01 });
-    if (videosRef.current[0]) observer.observe(videosRef.current[0]);
+    observer.observe(stage);
 
     syncPlayback();
     mediaQuery.addEventListener?.("change", syncPlayback);
@@ -85,71 +90,55 @@ function HeroPreview() {
     };
   }, []);
 
-  const featured = galleryCards[0];
-
   return (
-    <div className="hero-preview-stage" ref={stageRef}>
+    <div className="hero-preview-stage hero-product-stage" ref={stageRef}>
       <div className="hero-preview-glow" aria-hidden="true" />
-      <div className="hero-preview glass-shell" aria-label="Autobroll before and after preview">
-        <div className="hero-preview__toolbar">
-          <div className="window-dots" aria-hidden="true">
+
+      <div className="hero-product" aria-label="Autobroll Punch Text workspace in action">
+        <div className="hero-product__chrome" aria-hidden="true">
+          <div className="window-dots">
             <span />
             <span />
             <span />
           </div>
-          <span>Autobroll workspace</span>
-          <span className="preview-status"><i /> Export ready</span>
+          <span className="hero-product__url" data-no-translate>app.autobroll.io</span>
+          <span className="preview-status"><i /> Live in the studio</span>
         </div>
 
-        <div className="hero-preview__canvas">
-          <div className="hero-preview__sidecopy">
-            <span className="eyebrow">Live transformation</span>
-            <strong>Raw in.<br />Polished out.</strong>
-            <p>
-              Autobroll watches, understands and edits your video while you do
-              literally anything else.
-            </p>
-            <div className="preview-tool-list" aria-label="Applied Autobroll features">
-              <span><i /> Captions &amp; SFX</span>
-              <span><i /> B-roll and Motion</span>
-              <span><i /> Faceless video</span>
-            </div>
-          </div>
-
-          <div className="hero-preview__compare">
-            <div className="hero-preview__video-wrap">
-              <span className="compare-label">Before</span>
-              <video
-                ref={(node) => { videosRef.current[0] = node; }}
-                src={featured.beforeVideoUrl}
-                muted
-                loop
-                autoPlay
-                playsInline
-                preload="metadata"
-                aria-label="Raw video before Autobroll editing"
-              />
-            </div>
-            <div className="hero-preview__video-wrap hero-preview__video-wrap--after">
-              <span className="compare-label compare-label--accent">After</span>
-              <video
-                ref={(node) => { videosRef.current[1] = node; }}
-                src={featured.afterVideoUrl}
-                muted
-                loop
-                autoPlay
-                playsInline
-                preload="metadata"
-                aria-label="Polished video after Autobroll editing"
-              />
-            </div>
-          </div>
+        <div className={`hero-product__screen${isReady ? " is-ready" : ""}`}>
+          <video
+            ref={videoRef}
+            src={HERO_VIDEO_URL}
+            poster={HERO_POSTER_URL || undefined}
+            muted
+            loop
+            autoPlay
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            disableRemotePlayback
+            onLoadedData={() => setIsReady(true)}
+            aria-label="Applying a premium Punch Text caption style in one click inside Autobroll"
+          />
         </div>
+      </div>
 
-        <div className="hero-preview__timeline" aria-hidden="true">
-          <span className="timeline-play">▶</span>
-          <div className="timeline-track"><i /></div>
-          <span>00:18 / 00:32</span>
+      <div className="hero-chip hero-chip--punch" aria-hidden="true">
+        <i />
+        <div>
+          <span>Punch Text</span>
+          <strong>Liquid Glow applied</strong>
+        </div>
+      </div>
+      <div className="hero-chip hero-chip--sfx" aria-hidden="true">
+        <span className="mini-wave">
+          {[10, 18, 26, 14, 22, 9, 16].map((height, bar) => (
+            <i key={bar} style={{ "--height": `${height}px`, "--bar": bar }} />
+          ))}
+        </span>
+        <div>
+          <span>Sound FX</span>
+          <strong>Auto-synced</strong>
         </div>
       </div>
     </div>
@@ -159,19 +148,18 @@ function HeroPreview() {
 function HeroSection() {
   return (
     <section
-      className={`hero-section${SHOW_TRUST_STRIP ? "" : " hero-section--trust-hidden"}`}
+      className={`hero-section hero-section--product${SHOW_TRUST_STRIP ? "" : " hero-section--trust-hidden"}`}
       id="top"
       aria-labelledby="hero-title"
     >
       <div className="hero-copy">
-        <div className="hero-kicker"><i /> Meet the AI Director that actually edits.</div>
+        <div className="hero-kicker"><i /> Your video editor won’t like this.</div>
         <h1 id="hero-title">
-          Your video editor <span className="text-gradient">won’t like this.</span>
+          AI editing that{" "}<span className="text-gradient">doesn’t look like AI.</span>
         </h1>
         <p className="hero-copy__lead">
-          Drop in your footage. Autobroll understands what matters and automatically
-          adds premium captions, B-roll, Punch Text, smart zooms and motion design —
-          while keeping you in control of the final edit.
+          Premium captions, B-roll, sound FX and motion design in one click.
+          Built by a working video editor, used on real client projects.
         </p>
         <div className="hero-actions">
           <a href={APP_URL} className="button button--primary button--large">
@@ -182,13 +170,34 @@ function HeroSection() {
           </a>
         </div>
         <div className="hero-reassurance" aria-label="Product benefits">
-          <span><CheckIcon /> No timeline required</span>
+          <span><CheckIcon /> Start free</span>
+          <span><CheckIcon /> No After Effects needed</span>
           <span><CheckIcon /> Full creative control</span>
-          <span><CheckIcon /> Ready to export</span>
         </div>
       </div>
 
       <HeroPreview />
+    </section>
+  );
+}
+
+function CraftStrip() {
+  const items = [
+    { title: "Built by a working video editor", text: "8 years of motion design and post-production behind every style." },
+    { title: "Used on real client projects", text: "Every feature is tested on paid edits for demanding clients." },
+    { title: "AI that doesn’t look like AI", text: "Hand-tuned easing, motion blur, textures and clean masking." },
+  ];
+  return (
+    <section className="craft-strip" aria-label="Why Autobroll looks premium">
+      {items.map((item) => (
+        <div className="craft-strip__item" key={item.title}>
+          <i aria-hidden="true" />
+          <div>
+            <strong>{item.title}</strong>
+            <span>{item.text}</span>
+          </div>
+        </div>
+      ))}
     </section>
   );
 }
@@ -205,6 +214,196 @@ function TrustStrip() {
   );
 }
 
+const RAIL_SPEED = 38; // px per second for the automatic drift
+const RAIL_STEP_DURATION = 750; // ms for an arrow-click glide
+const RAIL_ARROW_PAUSE = 4000; // ms the rail stays still after an arrow click
+
+function ShowcaseRail({ cards }) {
+  const railRef = useRef(null);
+  const trackRef = useRef(null);
+  const stepRef = useRef(null);
+  const loopItems = [...cards, ...cards];
+
+  useEffect(() => {
+    const rail = railRef.current;
+    const track = trackRef.current;
+    if (!rail || !track) return undefined;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let last = 0;
+    let position = track.scrollLeft;
+    let isVisible = false;
+    let isDragging = false;
+    let holdUntil = 0;
+    let glide = null; // { from, to, start }
+    let dragMoved = false;
+    let startX = 0;
+    let startScroll = 0;
+
+    // Width of one full set of cards: the loop point.
+    const loopWidth = () => {
+      const items = track.children;
+      if (items.length <= cards.length) return 0;
+      return items[cards.length].offsetLeft - items[0].offsetLeft;
+    };
+    const normalize = (value) => {
+      const half = loopWidth();
+      if (!half) return value;
+      return ((value % half) + half) % half;
+    };
+    const apply = (value) => {
+      position = normalize(value);
+      track.scrollLeft = position;
+    };
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+    const tick = (now) => {
+      const dt = last ? Math.min(now - last, 64) / 1000 : 0;
+      last = now;
+
+      if (isDragging) {
+        position = track.scrollLeft;
+      } else if (glide) {
+        // Arrow glide is driven here (not by native smooth scroll) so the loop never jitters.
+        const t = Math.min((now - glide.start) / RAIL_STEP_DURATION, 1);
+        const value = glide.from + (glide.to - glide.from) * ease(t);
+        track.scrollLeft = normalize(value);
+        position = track.scrollLeft;
+        if (t >= 1) {
+          glide = null;
+          holdUntil = now + RAIL_ARROW_PAUSE;
+        }
+      } else if (now < holdUntil || !isVisible || document.hidden || reduceMotion.matches) {
+        position = track.scrollLeft;
+      } else {
+        apply(position + RAIL_SPEED * dt);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    stepRef.current = (direction) => {
+      const step = track.clientWidth * 0.7;
+      const now = performance.now();
+      if (glide) {
+        const t = Math.min((now - glide.start) / RAIL_STEP_DURATION, 1);
+        const current = glide.from + (glide.to - glide.from) * ease(t);
+        glide = { from: current, to: glide.to + direction * step, start: now };
+      } else {
+        glide = { from: track.scrollLeft, to: track.scrollLeft + direction * step, start: now };
+      }
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+    }, { threshold: 0.05 });
+    observer.observe(rail);
+
+    // Touch swipes (mobile) briefly stop the drift so it doesn't fight the finger.
+    const onTouch = () => { holdUntil = performance.now() + 2500; };
+    // Manual scrolling (swipe, trackpad) keeps the loop seamless in both directions.
+    const onScroll = () => {
+      if (glide || isDragging) return;
+      const half = loopWidth();
+      if (!half) return;
+      if (track.scrollLeft >= half) track.scrollLeft -= half;
+      else if (track.scrollLeft <= 0) track.scrollLeft += half;
+    };
+
+    // Click-and-drag for mouse users.
+    const onDown = (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      isDragging = true;
+      glide = null;
+      dragMoved = false;
+      startX = event.clientX;
+      startScroll = track.scrollLeft;
+    };
+    const onMove = (event) => {
+      if (!isDragging) return;
+      const delta = event.clientX - startX;
+      if (!dragMoved && Math.abs(delta) > 6) {
+        dragMoved = true;
+        track.classList.add("is-dragging");
+        track.setPointerCapture?.(event.pointerId);
+      }
+      if (dragMoved) {
+        const half = loopWidth();
+        let next = startScroll - delta;
+        if (half && next >= half) { next -= half; startScroll -= half; }
+        if (half && next <= 0) { next += half; startScroll += half; }
+        track.scrollLeft = next;
+      }
+    };
+    const onUp = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      track.classList.remove("is-dragging");
+      position = track.scrollLeft;
+    };
+    const onClick = (event) => {
+      if (dragMoved) {
+        event.preventDefault();
+        event.stopPropagation();
+        dragMoved = false;
+      }
+    };
+
+    track.addEventListener("touchstart", onTouch, { passive: true });
+    track.addEventListener("touchend", onTouch, { passive: true });
+    track.addEventListener("scroll", onScroll, { passive: true });
+    track.addEventListener("pointerdown", onDown);
+    track.addEventListener("pointermove", onMove);
+    track.addEventListener("pointerup", onUp);
+    track.addEventListener("pointercancel", onUp);
+    track.addEventListener("click", onClick, true);
+    frame = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      stepRef.current = null;
+      track.removeEventListener("touchstart", onTouch);
+      track.removeEventListener("touchend", onTouch);
+      track.removeEventListener("scroll", onScroll);
+      track.removeEventListener("pointerdown", onDown);
+      track.removeEventListener("pointermove", onMove);
+      track.removeEventListener("pointerup", onUp);
+      track.removeEventListener("pointercancel", onUp);
+      track.removeEventListener("click", onClick, true);
+    };
+  }, [cards.length]);
+
+  const scrollByPage = (direction) => stepRef.current?.(direction);
+
+  return (
+    <div className="showcase-rail" ref={railRef} aria-label="Autobroll showcase gallery">
+      <div className="showcase-rail__track" ref={trackRef} tabIndex={0} aria-label="Before and after examples, scroll horizontally">
+        {loopItems.map((card, index) => (
+          <div
+            className="showcase-rail__item"
+            key={`${card.id}-${index}`}
+            aria-hidden={index >= cards.length ? "true" : undefined}
+          >
+            <VideoCard card={card} index={index} />
+          </div>
+        ))}
+      </div>
+      <div className="showcase-rail__controls">
+        <span className="showcase-rail__hint">Drag or swipe to explore</span>
+        <div className="showcase-rail__buttons">
+          <button type="button" className="rail-button" aria-label="Previous examples" onClick={() => scrollByPage(-1)}>
+            <ArrowIcon />
+          </button>
+          <button type="button" className="rail-button rail-button--next" aria-label="Next examples" onClick={() => scrollByPage(1)}>
+            <ArrowIcon />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ShowcaseSection() {
   return (
     <section className="landing-section showcase-section" id="showcase" aria-labelledby="showcase-title">
@@ -213,10 +412,12 @@ function ShowcaseSection() {
         title={<span id="showcase-title">The difference should speak for itself.</span>}
         text="Same footage. A completely different feeling. See what happens when every caption, cut and visual works together."
       />
-      <VideoGallery cards={galleryCards} />
+      <ShowcaseRail cards={galleryCards} />
     </section>
   );
 }
+
+const PROCESS_EYEBROWS = ["Captions & Punch Text", "B-roll & motion", "Review & export"];
 
 function ProcessSection() {
   return (
@@ -237,7 +438,7 @@ function ProcessSection() {
             <div className="process-card__copy">
               <span className="process-card__number">0{index + 1}</span>
               <div>
-                <span className="eyebrow">{step.eyebrow}</span>
+                <span className="eyebrow">{PROCESS_EYEBROWS[index] || step.eyebrow}</span>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </div>
@@ -497,7 +698,7 @@ export default function LandingPage() {
   useEffect(() => {
     const page = pageRef.current;
     if (!page || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const targets = page.querySelectorAll(".section-intro, .process-card, .mode-card, .pricing-card, .faq-heading, .kinetic-section__copy, .breathing-section__copy");
+    const targets = page.querySelectorAll(".section-intro, .craft-strip__item, .showcase-rail, .process-card, .mode-card, .pricing-card, .faq-heading, .kinetic-section__copy, .breathing-section__copy");
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -522,6 +723,7 @@ export default function LandingPage() {
       <PremiumNavbar links={navLinks} />
       <main className="page-content">
         <HeroSection />
+        <CraftStrip />
         {SHOW_TRUST_STRIP && <TrustStrip />}
         <KineticDirectorSection />
         <ShowcaseSection />
