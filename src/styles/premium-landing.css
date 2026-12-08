@@ -97,9 +97,9 @@
 .premium-landing .kinetic-section {
   grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
   gap: clamp(20px, 3vw, 70px);
-  min-height: max(720px, 90svh);
+  min-height: max(620px, 76svh);
   margin: 0;
-  padding: 80px var(--page-gutter);
+  padding: 52px var(--page-gutter) 72px;
   overflow: visible;
   border: 0;
   border-radius: 0;
@@ -233,8 +233,6 @@
 .premium-landing .final-cta__glow { width: 65%; opacity: .45; }
 .premium-landing .site-footer { margin-top: 80px; }
 
-.premium-landing .reveal-on-scroll { opacity: 0; translate: 0 26px; transition: opacity 800ms ease, translate 900ms cubic-bezier(.2,.7,.2,1); }
-.premium-landing .reveal-on-scroll.is-revealed { opacity: 1; translate: 0 0; }
 .motion-scene:not([data-moving="true"]) *,
 .motion-scene:not([data-moving="true"]) *::before,
 .motion-scene:not([data-moving="true"]) *::after { animation-play-state: paused !important; }
@@ -272,7 +270,7 @@
   .premium-landing .hero-preview { transform: none; }
   .premium-landing .hero-preview__toolbar { grid-template-columns: 1fr 1fr; padding-inline: 14px; }
   .premium-landing .hero-preview__toolbar > span:nth-child(2) { display: none; }
-  .premium-landing .kinetic-section { min-height: 660px; gap: 16px; }
+  .premium-landing .kinetic-section { min-height: 580px; gap: 16px; }
   .premium-landing .kinetic-section__copy h2 { font-size: clamp(2.6rem, 4.6vw, 3.6rem); }
   .director-note { padding: 10px 12px; }
   .director-note strong { font-size: 10px; }
@@ -286,7 +284,7 @@
 @media (max-width: 960px) {
   .premium-landing { --page-gutter: 22px; --section-space: 88px; }
   .premium-landing .page-content { padding-top: 90px; }
-  .premium-landing .hero-section { grid-template-columns: minmax(0, 1fr); min-height: auto; padding-block: 50px 72px; gap: 44px; }
+  .premium-landing .hero-section { grid-template-columns: minmax(0, 1fr); min-height: auto; padding-block: 50px 44px; gap: 44px; }
   .premium-landing .hero-copy { max-width: 600px; }
   .premium-landing .hero-copy h1 { font-size: clamp(3.1rem, 10vw, 5rem); }
   .premium-landing .hero-copy__lead { font-size: 1rem; }
@@ -298,7 +296,7 @@
   .premium-landing .hero-preview-glow::after { filter: blur(28px); }
   .premium-landing .hero-preview__toolbar { font-size: 10px; }
   .premium-landing .hero-preview__timeline { min-height: 42px; font-size: 10px; }
-  .premium-landing .kinetic-section { grid-template-columns: minmax(0, 1fr); padding-block: 64px; min-height: 0; gap: 50px; }
+  .premium-landing .kinetic-section { grid-template-columns: minmax(0, 1fr); padding-block: 36px 64px; min-height: 0; gap: 50px; }
   .premium-landing .kinetic-section__copy { max-width: 580px; padding: 0; }
   .premium-landing .kinetic-section__copy h2 { font-size: clamp(2.5rem, 7.5vw, 4rem); }
   .premium-landing .kinetic-section__copy p { font-size: 14px; }
@@ -372,7 +370,6 @@
 @media (prefers-reduced-motion: reduce) {
   .premium-landing .hero-preview-glow::before,
   .premium-landing .hero-preview-glow::after { animation: none; }
-  .premium-landing .reveal-on-scroll { opacity: 1; translate: none; }
   .motion-scene *, .motion-scene *::before, .motion-scene *::after { animation: none !important; }
   .director-scene__lens, .orchestra__center { transform: none; }
 }
@@ -499,8 +496,8 @@
   background: var(--gold);
   box-shadow: 0 0 16px #e6bd6890;
 }
-.hero-chip--punch { left: -5%; bottom: 12%; }
-.hero-chip--sfx { right: -4%; top: 7%; animation-delay: -4s; }
+.hero-chip--sfx { left: -5%; bottom: 12%; }
+.hero-chip--punch { right: -4%; top: 7%; animation-delay: -4s; }
 .hero-chip .mini-wave { height: 26px; width: 40px; }
 .hero-product-stage:not([data-moving="true"]) .hero-chip,
 .hero-product-stage:not([data-moving="true"]) .mini-wave i { animation-play-state: paused; }
@@ -508,41 +505,6 @@
 /* No entrance animation on the hero: the headline, buttons and video must be
    visible on the very first paint (iOS Safari can hold delayed animations at
    opacity 0 until the page has finished loading). */
-
-/* Craft strip: the founder / quality positioning, right under the hero. */
-.craft-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 56px);
-  margin: 0 var(--page-gutter);
-  padding: 30px 0;
-  border-block: 1px solid #ffffff10;
-}
-.craft-strip__item { display: flex; align-items: flex-start; gap: 14px; }
-.craft-strip__item > i {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  margin-top: 8px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 14px #e6bd6880;
-}
-.craft-strip__item strong {
-  display: block;
-  color: #ecdcb8;
-  font-family: "Manrope", sans-serif;
-  font-size: clamp(0.95rem, 1.05vw, 1.12rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.craft-strip__item span {
-  display: block;
-  margin-top: 6px;
-  color: #8f97a8;
-  font-size: 0.86rem;
-  line-height: 1.6;
-}
 
 /* Showcase: full-bleed horizontal rail of before/after cards. */
 .premium-landing .showcase-section { overflow: visible; }
@@ -658,7 +620,7 @@
 @media (max-width: 1100px) {
   .premium-landing .hero-section--product { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
   .premium-landing .hero-section--product .hero-copy h1 { font-size: clamp(2.8rem, 5vw, 4rem); }
-  .hero-chip--punch { left: -3%; }
+  .hero-chip--sfx { left: -3%; }
 }
 
 @media (max-width: 960px) {
@@ -676,9 +638,8 @@
   .hero-product .preview-status { font-size: 0.6rem; }
   .hero-chip { padding: 9px 12px; gap: 9px; }
   .hero-chip strong { font-size: 10px; }
-  .hero-chip--punch { left: 8px; bottom: -18px; }
-  .hero-chip--sfx { right: 8px; top: 9%; }
-  .craft-strip { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 26px 0; }
+  .hero-chip--sfx { left: 8px; bottom: -18px; }
+  .hero-chip--punch { right: 8px; top: 9%; }
   .showcase-rail { --rail-h: clamp(260px, 62vw, 420px); }
   .showcase-rail__track { gap: 14px; }
 }
@@ -687,7 +648,7 @@
   .hero-product .preview-status { display: none; }
   .hero-product__chrome { grid-template-columns: auto 1fr; gap: 12px; }
   .hero-product__url { justify-self: start; }
-  .hero-chip--sfx { display: none; }
+  .hero-chip--punch { display: none; }
   .showcase-rail { --rail-h: clamp(230px, 70vw, 330px); }
   .showcase-rail::before,
   .showcase-rail::after { width: 28px; }

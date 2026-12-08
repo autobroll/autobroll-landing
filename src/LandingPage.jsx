@@ -151,27 +151,6 @@ function HeroSection() {
   );
 }
 
-function CraftStrip() {
-  const items = [
-    { title: "Built by a working video editor", text: "8 years of motion design and post-production behind every style." },
-    { title: "Used on real client projects", text: "Every feature is tested on paid edits for demanding clients." },
-    { title: "AI that doesn’t look like AI", text: "Hand-tuned easing, motion blur, textures and clean masking." },
-  ];
-  return (
-    <section className="craft-strip" aria-label="Why Autobroll looks premium">
-      {items.map((item) => (
-        <div className="craft-strip__item" key={item.title}>
-          <i aria-hidden="true" />
-          <div>
-            <strong>{item.title}</strong>
-            <span>{item.text}</span>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 function TrustStrip() {
   return (
     <section className="trust-strip" aria-label="Customer proof placeholders">
@@ -444,7 +423,7 @@ function CreationModes() {
 
       <div className="mode-grid">
         <article className="mode-card">
-          <img src={videoCamSteps[1].imageUrl} alt="Autobroll VideoCam editing workspace" loading="lazy" />
+          <img src={videoCamSteps[1].imageUrl} alt="Autobroll VideoCam editing workspace" loading="lazy" decoding="async" />
           <div className="mode-card__shade" />
           <div className="mode-card__content">
             <span className="mode-index">01</span>
@@ -454,7 +433,7 @@ function CreationModes() {
           </div>
         </article>
         <article className="mode-card">
-          <img src={facelessPanels[0].imageUrl} alt="Autobroll Faceless creation workspace" loading="lazy" />
+          <img src={facelessPanels[0].imageUrl} alt="Autobroll Faceless creation workspace" loading="lazy" decoding="async" />
           <div className="mode-card__shade" />
           <div className="mode-card__content">
             <span className="mode-index">02</span>
@@ -653,37 +632,12 @@ function SiteFooter() {
 }
 
 export default function LandingPage() {
-  const pageRef = useRef(null);
-
-  useEffect(() => {
-    const page = pageRef.current;
-    if (!page || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const targets = page.querySelectorAll(".section-intro, .craft-strip__item, .showcase-rail, .process-card, .mode-card, .pricing-card, .faq-heading, .kinetic-section__copy, .breathing-section__copy");
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const { target, isIntersecting, boundingClientRect, rootBounds } = entry;
-        if (!isIntersecting && rootBounds && boundingClientRect.top >= rootBounds.bottom) {
-          target.classList.add("reveal-on-scroll");
-        } else {
-          if (target.classList.contains("reveal-on-scroll")) target.classList.add("is-revealed");
-          observer.unobserve(target);
-        }
-      });
-    }, { threshold: 0.08 });
-    targets.forEach((target) => observer.observe(target));
-    return () => {
-      observer.disconnect();
-      targets.forEach((target) => target.classList.remove("reveal-on-scroll", "is-revealed"));
-    };
-  }, []);
-
   return (
-    <div className="page-shell premium-landing" ref={pageRef}>
+    <div className="page-shell premium-landing">
       <AmbientBackground />
       <PremiumNavbar links={navLinks} />
       <main className="page-content">
         <HeroSection />
-        <CraftStrip />
         {SHOW_TRUST_STRIP && <TrustStrip />}
         <KineticDirectorSection />
         <ShowcaseSection />

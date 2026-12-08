@@ -20,10 +20,12 @@ function LazyVideo({ videoUrl, posterUrl, title, label }) {
         {...videoProps}
         id={videoId}
         className="card-video"
-        poster={hasBeenVisible ? posterUrl : undefined}
         controls={prefersReducedMotion && playback === "playing"}
         aria-label={`${title} ${label}`}
       />
+      {posterUrl && playback !== "playing" && (
+        <img className="card-video card-video__poster" src={posterUrl} alt="" loading="lazy" decoding="async" />
+      )}
       {hasBeenVisible && (
         <PreviewVideoControls playback={playback} onPlay={playFromButton} videoId={videoId} />
       )}

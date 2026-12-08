@@ -840,6 +840,12 @@ body,
   object-fit: cover;
 }
 
+.card-video__poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .preview-video-play {
   position: absolute;
   inset: 50% auto auto 50%;
