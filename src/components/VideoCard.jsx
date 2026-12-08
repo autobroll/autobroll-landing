@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import PreviewVideoControls from "./PreviewVideoControls";
 import usePreviewPlayback from "./usePreviewPlayback";
 
@@ -51,6 +51,41 @@ function MediaSlot({ videoUrl, imageUrl, posterUrl, title, label }) {
   return <LazyVideo videoUrl={videoUrl} posterUrl={posterUrl} title={title} label={label} />;
 }
 
+// Keeps the "before" clip locked to the "after" clip so both halves of a card play in sync,
+// even when one file finishes loading earlier than the other.
+function useSyncedPair(cardRef, beforeUrl, afterUrl) {
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card || !beforeUrl || !afterUrl) return undefined;
+    const before = card.querySelector(".video-card__slot--before video");
+    const after = card.querySelector(".video-card__slot--after video");
+    if (!before || !after) return undefined;
+
+    let lastTime = 0;
+    const align = () => {
+      if (after.readyState < 2 || before.readyState < 2 || before.seeking) return;
+      const target = after.currentTime;
+      if (Number.isFinite(before.duration) && target > before.duration) return;
+      if (Math.abs(before.currentTime - target) > 0.15) before.currentTime = target;
+    };
+    // When "after" starts (it is often the heavier file), snap "before" to the same point.
+    const onAfterPlaying = () => align();
+    const onAfterTime = () => {
+      // Loop restart on the "after" clip: restart "before" with it.
+      if (after.currentTime + 0.25 < lastTime) before.currentTime = 0;
+      lastTime = after.currentTime;
+      if (!after.paused && !before.paused) align();
+    };
+
+    after.addEventListener("playing", onAfterPlaying);
+    after.addEventListener("timeupdate", onAfterTime);
+    return () => {
+      after.removeEventListener("playing", onAfterPlaying);
+      after.removeEventListener("timeupdate", onAfterTime);
+    };
+  }, [cardRef, beforeUrl, afterUrl]);
+}
+
 export default function VideoCard({ card, index }) {
   const ratioClass = card.ratio || "portrait";
   const beforeUrl = card.beforeVideoUrl || "";
@@ -59,9 +94,12 @@ export default function VideoCard({ card, index }) {
   const afterImageUrl = card.afterImageUrl || card.imageUrl || "";
   const beforeCompareLabel = card.beforeCompareLabel || "Before";
   const afterCompareLabel = card.afterCompareLabel || "After";
+  const cardRef = useRef(null);
+  useSyncedPair(cardRef, beforeImageUrl ? "" : beforeUrl, afterImageUrl ? "" : afterUrl);
 
   return (
     <article
+      ref={cardRef}
       className={`video-card video-card--${ratioClass}`}
       aria-labelledby={`showcase-card-${index}`}
     >

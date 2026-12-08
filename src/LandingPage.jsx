@@ -12,10 +12,13 @@ import {
   APP_URL,
   HERO_POSTER_URL,
   HERO_VIDEO_URL,
+  HOME_PROCESS_IMAGES,
+  MOTION_STUDIO_PREVIEWS,
   enterprisePlan,
   facelessPanels,
   faqs,
   galleryCards,
+  homeGalleryCards,
   navLinks,
   pricingPlans,
   proofMetrics,
@@ -374,7 +377,7 @@ function ShowcaseSection() {
         title={<span id="showcase-title">The difference should speak for itself.</span>}
         text="Same footage. A completely different feeling. See what happens when every caption, cut and visual works together."
       />
-      <ShowcaseRail cards={galleryCards} />
+      <ShowcaseRail cards={homeGalleryCards} />
     </section>
   );
 }
@@ -394,7 +397,7 @@ function ProcessSection() {
         {videoCamSteps.map((step, index) => (
           <article className="process-card" key={step.id}>
             <div className="process-card__media">
-              <img src={step.imageUrl} alt="" loading="lazy" decoding="async" />
+              <img src={HOME_PROCESS_IMAGES[index] || step.imageUrl} alt="" loading="lazy" decoding="async" />
               <span>Step {step.step}</span>
             </div>
             <div className="process-card__copy">
@@ -412,35 +415,53 @@ function ProcessSection() {
   );
 }
 
+const MOTION_STUDIO_CARDS = [
+  {
+    id: "motion-director",
+    imageUrl: MOTION_STUDIO_PREVIEWS.director,
+    alt: "Motion Studio generating an editorial motion design scene from a voiceover",
+    eyebrow: "AI Director",
+    title: "From raw content to motion, automatically.",
+    text: "Scenes, visuals, animation and camera moves, built for you.",
+  },
+  {
+    id: "motion-timeline",
+    imageUrl: MOTION_STUDIO_PREVIEWS.timeline,
+    alt: "Motion Studio timeline with AI-generated layers ready to edit",
+    eyebrow: "Full control",
+    title: "Edit by chat, or layer by layer.",
+    text: "Every AI element lands in a real timeline you can tweak.",
+  },
+];
+
+// "Coming soon" Motion Studio teaser — replaces the former "Two creation modes" section.
+// Reuses the process-card zigzag layout so landscape screenshots are never cropped.
 function CreationModes() {
   return (
-    <section className="landing-section modes-section" aria-labelledby="modes-title">
+    <section className="landing-section modes-section motion-teaser-section" aria-labelledby="modes-title">
       <SectionIntro
-        eyebrow="Two creation modes"
-        title={<span id="modes-title">Use your footage—or start with only an idea.</span>}
+        eyebrow="Coming soon · Motion Studio"
+        title={<span id="modes-title">Editorial motion design in one click.</span>}
+        text="Drop your audio or video. Autobroll does the rest."
       />
 
-      <div className="mode-grid">
-        <article className="mode-card">
-          <img src={videoCamSteps[1].imageUrl} alt="Autobroll VideoCam editing workspace" loading="lazy" decoding="async" />
-          <div className="mode-card__shade" />
-          <div className="mode-card__content">
-            <span className="mode-index">01</span>
-            <span className="eyebrow">VideoCam</span>
-            <h3>Upgrade footage you already have.</h3>
-            <p>Start with your recording, then build captions, visuals and motion around the story.</p>
-          </div>
-        </article>
-        <article className="mode-card">
-          <img src={facelessPanels[0].imageUrl} alt="Autobroll Faceless creation workspace" loading="lazy" decoding="async" />
-          <div className="mode-card__shade" />
-          <div className="mode-card__content">
-            <span className="mode-index">02</span>
-            <span className="eyebrow">Faceless</span>
-            <h3>Create without stepping on camera.</h3>
-            <p>Shape voice-led ideas into structured, visual-first videos from the Faceless studio.</p>
-          </div>
-        </article>
+      <div className="process-list">
+        {MOTION_STUDIO_CARDS.map((card, index) => (
+          <article className="process-card" key={card.id}>
+            <div className="process-card__media">
+              <img src={card.imageUrl} alt={card.alt} loading="lazy" decoding="async" />
+              <span>Coming soon</span>
+            </div>
+            <div className="process-card__copy">
+              <span className="process-card__number">0{index + 1}</span>
+              <div>
+                <span className="eyebrow">{card.eyebrow}</span>
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );

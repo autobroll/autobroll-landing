@@ -675,4 +675,20 @@ export const frenchTranslations = {
   "Upgrade anytime to export": "Passez à un forfait payant pour exporter",
   "AI Director result": "Résultat AI Director",
   "AI Director": "AI Director",
+  // Motion Studio teaser.
+  "Coming soon · Motion Studio": "Bientôt · Motion Studio",
+  "Coming soon": "Bientôt",
+  "Editorial motion design in one click.": "Du motion design éditorial en un clic.",
+  "Drop your audio or video. Autobroll does the rest.": "Déposez un audio ou une vidéo. Autobroll s'occupe du reste.",
+  "From raw content to motion, automatically.": "Du contenu brut au motion, automatiquement.",
+  "Scenes, visuals, animation and camera moves, built for you.": "Scènes, visuels, animations et mouvements de caméra, créés pour vous.",
+  "Full control": "Contrôle total",
+  "Edit by chat, or layer by layer.": "Modifiez par chat, ou calque par calque.",
+  "Every AI element lands in a real timeline you can tweak.": "Chaque élément créé par l'IA arrive dans une vraie timeline modifiable.",
+  "Motion Studio generating an editorial motion design scene from a voiceover": "Motion Studio génère une scène de motion design éditorial à partir d'une voix off",
+  "Motion Studio timeline with AI-generated layers ready to edit": "Timeline de Motion Studio avec des calques générés par l'IA, prêts à être modifiés",
+  // Homepage gallery (December selection).
+  "Dynamic Text Inverse punch style": "Style Punch Dynamic Text Inverse",
+  "Bevel Glow punch style": "Style Punch Bevel Glow",
+  "Liquid Glow punch style": "Style Punch Liquid Glow",
 };

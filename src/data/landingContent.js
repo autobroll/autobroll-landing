@@ -1,5 +1,20 @@
 export const APP_URL = "https://app.autobroll.io";
 
+// Homepage "How it works" screenshots (English UI). Other pages keep videoCamSteps images.
+export const HOME_PROCESS_IMAGES = [
+  "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/PunchText/Screenshot%202026-12-08%20022608.png",
+  "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Broll%20et%20Export%20Page/Screenshot%202026-12-08%20023031.png",
+  "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Broll%20et%20Export%20Page/Screenshot%202026-12-08%20023548.png",
+];
+
+// Motion Studio teaser (coming soon) — screenshots hosted on R2.
+export const MOTION_STUDIO_PREVIEWS = {
+  director:
+    "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Faceless/Capture%20PRICE%20VALUE.png",
+  timeline:
+    "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Faceless/Capture%20WINE%20PROJECT.png",
+};
+
 // Homepage hero: real screen capture of the Punch Text workspace (1080p60, ~1 MB, no audio).
 // Tip: serve it from a custom R2 domain (e.g. media.autobroll.io) in production —
 // r2.dev URLs are rate-limited and skip the Cloudflare cache.
@@ -328,3 +343,43 @@ export const facelessPanels = [
       "From generated visuals to automated motion support, Faceless mode is built to help creators produce stronger video output without stepping in front of the camera or spending hours building every motion layer manually.",
   },
 ];
+
+// Homepage showcase rail (December 2026 selection). Other pages keep using galleryCards.
+const DEC_GALLERY_BASE =
+  "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Galerie%20Avant%20et%20Apres/Decembre/";
+
+export const homeGalleryCards = [
+  {
+    id: "home-ai-director-reference",
+    label: "AI Director",
+    title: "AI Director result",
+    ratio: "portrait",
+    beforeVideoUrl: `${DEC_GALLERY_BASE}Reference%20Video%20Avant.mp4`,
+    afterVideoUrl: `${DEC_GALLERY_BASE}Reference%20Video%20Apres.mp4`,
+  },
+  {
+    id: "home-punch-dynamic-inverse",
+    label: "Punch Text",
+    title: "Dynamic Text Inverse punch style",
+    ratio: "portrait",
+    beforeVideoUrl: `${DEC_GALLERY_BASE}35%20Avant.mp4`,
+    afterVideoUrl: `${DEC_GALLERY_BASE}35%20Apres.mp4`,
+  },
+  galleryCards.find((card) => card.id === "gallery-01"),
+  {
+    id: "home-punch-bevel-glow",
+    label: "Punch Text",
+    title: "Bevel Glow punch style",
+    ratio: "portrait",
+    beforeVideoUrl: `${DEC_GALLERY_BASE}12%20Avant.mp4`,
+    afterVideoUrl: `${DEC_GALLERY_BASE}12%20Apres.mp4`,
+  },
+  {
+    id: "home-punch-liquid-glow",
+    label: "Punch Text",
+    title: "Liquid Glow punch style",
+    ratio: "portrait",
+    beforeVideoUrl: `${DEC_GALLERY_BASE}31%20Avant.mp4`,
+    afterVideoUrl: `${DEC_GALLERY_BASE}31%20Apres.mp4`,
+  },
+].filter(Boolean);
