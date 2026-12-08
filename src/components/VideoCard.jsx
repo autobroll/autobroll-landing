@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useId } from "react";
+import PreviewVideoControls from "./PreviewVideoControls";
+import usePreviewPlayback from "./usePreviewPlayback";
 
 function PlaceholderVideo({ title, label }) {
   return (
@@ -8,67 +10,28 @@ function PlaceholderVideo({ title, label }) {
   );
 }
 
-function LazyVideo({ videoUrl, title, label }) {
-  const videoRef = useRef(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPreference = () => setReduceMotion(mediaQuery.matches);
-    syncPreference();
-    mediaQuery.addEventListener?.("change", syncPreference);
-    return () => mediaQuery.removeEventListener?.("change", syncPreference);
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const visible = entry.intersectionRatio >= 0.08;
-        if (visible) setShouldLoad(true);
-        setIsVisible(visible);
-      },
-      { threshold: 0.08 },
-    );
-
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !shouldLoad) return;
-
-    const syncPlayback = () => {
-      if (isVisible && !document.hidden && !reduceMotion) video.play().catch(() => {});
-      else video.pause();
-    };
-    syncPlayback();
-    document.addEventListener("visibilitychange", syncPlayback);
-    return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [isVisible, reduceMotion, shouldLoad]);
+function LazyVideo({ videoUrl, posterUrl, title, label }) {
+  const videoId = useId();
+  const { hasBeenVisible, prefersReducedMotion, playback, playFromButton, videoProps } = usePreviewPlayback(videoUrl, 0.08);
 
   return (
-    <video
-      ref={videoRef}
-      className="card-video"
-      muted
-      loop
-      playsInline
-      preload="none"
-      controls={reduceMotion}
-      aria-label={`${title} ${label}`}
-    >
-      {shouldLoad ? <source src={videoUrl} type="video/mp4" /> : null}
-    </video>
+    <>
+      <video
+        {...videoProps}
+        id={videoId}
+        className="card-video"
+        poster={hasBeenVisible ? posterUrl : undefined}
+        controls={prefersReducedMotion && playback === "playing"}
+        aria-label={`${title} ${label}`}
+      />
+      {hasBeenVisible && (
+        <PreviewVideoControls playback={playback} onPlay={playFromButton} videoId={videoId} />
+      )}
+    </>
   );
 }
 
-function MediaSlot({ videoUrl, imageUrl, title, label }) {
+function MediaSlot({ videoUrl, imageUrl, posterUrl, title, label }) {
   if (imageUrl) {
     return (
       <img
@@ -83,7 +46,7 @@ function MediaSlot({ videoUrl, imageUrl, title, label }) {
 
   if (!videoUrl) return <PlaceholderVideo title={title} label={label} />;
 
-  return <LazyVideo videoUrl={videoUrl} title={title} label={label} />;
+  return <LazyVideo videoUrl={videoUrl} posterUrl={posterUrl} title={title} label={label} />;
 }
 
 export default function VideoCard({ card, index }) {
@@ -107,6 +70,7 @@ export default function VideoCard({ card, index }) {
             <MediaSlot
               videoUrl={beforeUrl}
               imageUrl={beforeImageUrl}
+              posterUrl={card.beforePosterUrl}
               title={card.title}
               label="before"
             />
@@ -119,6 +83,7 @@ export default function VideoCard({ card, index }) {
             <MediaSlot
               videoUrl={afterUrl}
               imageUrl={afterImageUrl}
+              posterUrl={card.afterPosterUrl}
               title={card.title}
               label="after"
             />

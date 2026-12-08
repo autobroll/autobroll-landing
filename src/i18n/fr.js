@@ -655,8 +655,6 @@ export const frenchTranslations = {
   "Autobroll Punch Text workspace in action": "L'espace Punch Text d'Autobroll en action",
   "Applying a premium Punch Text caption style in one click inside Autobroll": "Application d'un style de sous-titre Punch Text premium en un clic dans Autobroll",
   "Play preview": "Lire l’aperçu",
-  "Pause preview": "Mettre l’aperçu en pause",
-  "Cancel loading preview": "Annuler le chargement de l’aperçu",
   "Loading preview…": "Chargement de l’aperçu…",
   "Retry preview": "Réessayer la lecture",
   "The preview couldn’t load. Try again.": "L’aperçu n’a pas pu charger. Réessaie.",

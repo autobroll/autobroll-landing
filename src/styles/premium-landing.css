@@ -470,40 +470,7 @@
   object-fit: cover;
 }
 .hero-product__playback {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: grid;
-  width: 58px;
-  height: 58px;
-  padding: 0;
-  place-items: center;
-  transform: translate(-50%, -50%);
-  border: 1px solid #e6bd6899;
-  border-radius: 50%;
-  background: #080d17ed;
-  color: #f5d99c;
-  cursor: pointer;
-}
-.hero-product__playback:hover { background: #172031; }
-.hero-product__playback svg { width: 24px; height: 24px; fill: currentColor; }
-.hero-product__playback--corner {
-  inset: auto 10px 10px auto;
-  width: 44px;
-  height: 44px;
-  transform: none;
-}
-.hero-product__playback-status {
-  position: absolute;
-  inset: auto 8px 8px;
-  width: fit-content;
-  margin: 0 auto;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #080d17ed;
-  color: #f7f5ef;
-  font-size: 0.75rem;
-  text-align: center;
-  pointer-events: none;
+  --preview-play-size: 58px;
 }
 
 /* Floating chips echo what the video is doing. */
