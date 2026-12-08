@@ -62,8 +62,6 @@ function HeroPreview() {
 
   return (
     <div className="hero-preview-stage hero-product-stage" data-moving={isPlaying}>
-      <div className="hero-preview-glow" aria-hidden="true" />
-
       <div className="hero-product" aria-label="Autobroll Punch Text workspace in action">
         <div className="hero-product__chrome" aria-hidden="true">
           <div className="window-dots">
@@ -122,6 +120,7 @@ function HeroSection() {
       id="top"
       aria-labelledby="hero-title"
     >
+      <div className="hero-lighting" aria-hidden="true" />
       <div className="hero-copy">
         <div className="hero-kicker"><i /> Your video editor won’t like this.</div>
         <h1 id="hero-title">
