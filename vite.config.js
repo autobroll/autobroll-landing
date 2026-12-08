@@ -1,9 +1,50 @@
-import { defineConfig } from 'vite';
+import { createServer, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 
+function prerenderHome() {
+  const placeholder = '<!-- homepage -->';
+  let devServer;
+  let root;
+  let mode;
+
+  return {
+    name: 'prerender-home',
+    configResolved(config) {
+      ({ root, mode } = config);
+    },
+    configureServer(server) {
+      devServer = server;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      async handler(html) {
+        if (!html.includes(placeholder)) return html;
+
+        const server = devServer ?? await createServer({
+          configFile: false,
+          root,
+          mode,
+          appType: 'custom',
+          esbuild: { jsx: 'automatic' },
+          optimizeDeps: { noDiscovery: true },
+          server: { middlewareMode: true, watch: null, ws: false },
+        });
+
+        try {
+          const { renderHome } = await server.ssrLoadModule('/src/render-home.jsx');
+          const markup = renderHome();
+          return html.replace(placeholder, () => markup);
+        } finally {
+          if (!devServer) await server.close();
+        }
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), prerenderHome()],
   build: {
     rollupOptions: {
       input: {

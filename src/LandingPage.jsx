@@ -64,6 +64,7 @@ function HeroPreview() {
     const video = videoRef.current;
     const stage = stageRef.current;
     if (!video || !stage) return undefined;
+    if (!video.hasAttribute("src")) video.src = HERO_VIDEO_URL;
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let isVisible = true;
 
@@ -108,7 +109,6 @@ function HeroPreview() {
         <div className={`hero-product__screen${isReady ? " is-ready" : ""}`}>
           <video
             ref={videoRef}
-            src={HERO_VIDEO_URL}
             poster={HERO_POSTER_URL || undefined}
             muted
             loop
@@ -661,7 +661,7 @@ function SiteFooter() {
         <div><span>Legal</span><a href="#legal-placeholder">Privacy</a><a href="#legal-placeholder">Terms</a></div>
       </div>
       <div className="site-footer__bottom">
-        <span>© {new Date().getFullYear()} Autobroll. All rights reserved.</span>
+        <span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> Autobroll. All rights reserved.</span>
         <span>Built for creators, editors and teams.</span>
       </div>
     </footer>
@@ -669,36 +669,14 @@ function SiteFooter() {
 }
 
 export default function LandingPage() {
-  useEffect(() => {
-    document.title = "Autobroll — AI Video Editor";
-    const scrollTimers = [];
-
-    const scrollToInitialSection = () => {
-      const sectionId = window.location.hash.slice(1);
-      if (!sectionId) return;
-
-      [120, 1400].forEach((delay) => {
-        scrollTimers.push(window.setTimeout(() => {
-          document.getElementById(sectionId)?.scrollIntoView({ behavior: "auto" });
-        }, delay));
-      });
-    };
-
-    if (document.readyState === "complete") scrollToInitialSection();
-    else window.addEventListener("load", scrollToInitialSection, { once: true });
-
-    return () => {
-      window.removeEventListener("load", scrollToInitialSection);
-      scrollTimers.forEach((timer) => window.clearTimeout(timer));
-    };
-  }, []);
-
   const pageRef = useRef(null);
 
   useEffect(() => {
     const page = pageRef.current;
     if (!page || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const targets = page.querySelectorAll(".section-intro, .craft-strip__item, .showcase-rail, .process-card, .mode-card, .pricing-card, .faq-heading, .kinetic-section__copy, .breathing-section__copy");
+    const viewportHeight = window.innerHeight;
+    const targets = [...page.querySelectorAll(".section-intro, .craft-strip__item, .showcase-rail, .process-card, .mode-card, .pricing-card, .faq-heading, .kinetic-section__copy, .breathing-section__copy")]
+      .filter((target) => target.getBoundingClientRect().top >= viewportHeight);
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {

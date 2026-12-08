@@ -1,5 +1,10 @@
+import { LanguageProvider } from './i18n/LanguageProvider';
 import LandingPage from './LandingPage';
 
 export default function App() {
-  return <LandingPage />;
+  return (
+    <LanguageProvider prerendered>
+      <LandingPage />
+    </LanguageProvider>
+  );
 }

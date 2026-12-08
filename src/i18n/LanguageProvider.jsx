@@ -4,6 +4,7 @@ import { frenchTranslations } from "./fr";
 const LanguageContext = createContext(null);
 const STORAGE_KEY = "autobroll-landing-language";
 const TRANSLATABLE_ATTRIBUTES = ["aria-label", "placeholder", "title", "alt"];
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function initialLanguage() {
   if (typeof window === "undefined") return "en";
@@ -34,14 +35,22 @@ function translateText(value) {
  * Original EN text is retained per text node/attribute so switching both ways is exact.
  * A MutationObserver also handles dynamically mounted dialogs and React-driven errors.
  */
-export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(initialLanguage);
+export function LanguageProvider({ children, prerendered = false }) {
+  const [language, setLanguage] = useState(() => prerendered ? "en" : initialLanguage());
+  const [readPreference, setReadPreference] = useState(prerendered);
   const originals = useRef(new WeakMap());
   const attributeOriginals = useRef(new WeakMap());
   const locale = useMemo(() => ({ language, setLanguage }), [language]);
   const englishHead = useRef(null);
 
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
+    // Match the static HTML for hydration, then apply the visitor's preference.
+    if (readPreference) {
+      setLanguage(initialLanguage());
+      setReadPreference(false);
+      return;
+    }
+
     document.documentElement.lang = language;
     try { window.localStorage.setItem(STORAGE_KEY, language); } catch { /* Best effort. */ }
 
@@ -115,7 +124,7 @@ export function LanguageProvider({ children }) {
       attributes: true, attributeFilter: TRANSLATABLE_ATTRIBUTES,
     });
     return () => observer.disconnect();
-  }, [language]);
+  }, [language, readPreference]);
 
   // Preserve each route's English metadata and update it when language changes.
   // URL canonical/OG URLs remain untouched; localized SEO routes are a separate task.
