@@ -28,10 +28,11 @@ function LazyVideo({ videoUrl, title, label }) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) setShouldLoad(true);
-        setIsVisible(entry.isIntersecting);
+        const visible = entry.intersectionRatio >= 0.08;
+        if (visible) setShouldLoad(true);
+        setIsVisible(visible);
       },
-      { rootMargin: "320px 0px", threshold: 0.08 },
+      { threshold: 0.08 },
     );
 
     observer.observe(video);
@@ -42,11 +43,13 @@ function LazyVideo({ videoUrl, title, label }) {
     const video = videoRef.current;
     if (!video || !shouldLoad) return;
 
-    if (isVisible && !reduceMotion) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
+    const syncPlayback = () => {
+      if (isVisible && !document.hidden && !reduceMotion) video.play().catch(() => {});
+      else video.pause();
+    };
+    syncPlayback();
+    document.addEventListener("visibilitychange", syncPlayback);
+    return () => document.removeEventListener("visibilitychange", syncPlayback);
   }, [isVisible, reduceMotion, shouldLoad]);
 
   return (

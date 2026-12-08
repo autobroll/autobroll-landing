@@ -57,34 +57,44 @@ function SectionIntro({ eyebrow, title, text, align = "left", aside }) {
 function HeroPreview() {
   const stageRef = useRef(null);
   const videoRef = useRef(null);
-  const [isReady, setIsReady] = useState(false);
+  const [hasPlayed, setHasPlayed] = useState(false);
 
   // Play only while visible, pause in background tabs and for reduced motion.
   useEffect(() => {
     const video = videoRef.current;
     const stage = stageRef.current;
     if (!video || !stage) return undefined;
-    if (!video.hasAttribute("src")) video.src = HERO_VIDEO_URL;
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let isVisible = true;
+    const minimumVisibleRatio = 0.2;
+    let isVisible = false;
+    let playbackFrame = 0;
 
     const syncPlayback = () => {
+      cancelAnimationFrame(playbackFrame);
       const shouldMove = isVisible && !document.hidden && !mediaQuery.matches;
       stage.dataset.moving = String(shouldMove);
-      if (shouldMove) video.play().catch(() => {});
-      else video.pause();
+      if (!shouldMove) {
+        video.pause();
+        return;
+      }
+      // Let the visible page paint before starting the network and decoder work.
+      playbackFrame = requestAnimationFrame(() => {
+        if (!video.hasAttribute("src")) video.src = HERO_VIDEO_URL;
+        if (video.paused) video.play().catch(() => {});
+      });
     };
 
     const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
+      isVisible = entry.intersectionRatio >= minimumVisibleRatio;
       syncPlayback();
-    }, { threshold: 0.01 });
-    observer.observe(stage);
+    }, { threshold: minimumVisibleRatio });
+    observer.observe(video);
 
     syncPlayback();
     mediaQuery.addEventListener?.("change", syncPlayback);
     document.addEventListener("visibilitychange", syncPlayback);
     return () => {
+      cancelAnimationFrame(playbackFrame);
       observer.disconnect();
       mediaQuery.removeEventListener?.("change", syncPlayback);
       document.removeEventListener("visibilitychange", syncPlayback);
@@ -106,18 +116,18 @@ function HeroPreview() {
           <span className="preview-status"><i /> Live in the studio</span>
         </div>
 
-        <div className={`hero-product__screen${isReady ? " is-ready" : ""}`}>
+        <div className={`hero-product__screen${hasPlayed ? " is-playing" : ""}`}>
+          <img src={HERO_POSTER_URL} alt="" width="960" height="540" loading="lazy" decoding="async" />
           <video
             ref={videoRef}
-            poster={HERO_POSTER_URL || undefined}
             muted
             loop
-            autoPlay
             playsInline
-            preload="auto"
+            preload="none"
             disablePictureInPicture
             disableRemotePlayback
-            onLoadedData={() => setIsReady(true)}
+            onPlaying={() => setHasPlayed(true)}
+            onError={() => setHasPlayed(false)}
             aria-label="Applying a premium Punch Text caption style in one click inside Autobroll"
           />
         </div>
@@ -257,8 +267,17 @@ function ShowcaseRail({ cards }) {
       track.scrollLeft = position;
     };
     const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const shouldDrift = () => isVisible && !reduceMotion.matches;
+    const scheduleFrame = () => {
+      if (!frame && !document.hidden && (glide || shouldDrift())) frame = requestAnimationFrame(tick);
+    };
 
     const tick = (now) => {
+      frame = 0;
+      if (document.hidden || (!glide && !shouldDrift())) {
+        last = 0;
+        return;
+      }
       const dt = last ? Math.min(now - last, 64) / 1000 : 0;
       last = now;
 
@@ -274,12 +293,12 @@ function ShowcaseRail({ cards }) {
           glide = null;
           holdUntil = now + RAIL_ARROW_PAUSE;
         }
-      } else if (now < holdUntil || !isVisible || document.hidden || reduceMotion.matches) {
+      } else if (now < holdUntil) {
         position = track.scrollLeft;
       } else {
         apply(position + RAIL_SPEED * dt);
       }
-      frame = requestAnimationFrame(tick);
+      scheduleFrame();
     };
 
     stepRef.current = (direction) => {
@@ -292,10 +311,12 @@ function ShowcaseRail({ cards }) {
       } else {
         glide = { from: track.scrollLeft, to: track.scrollLeft + direction * step, start: now };
       }
+      scheduleFrame();
     };
 
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
+      scheduleFrame();
     }, { threshold: 0.05 });
     observer.observe(rail);
 
@@ -357,11 +378,14 @@ function ShowcaseRail({ cards }) {
     track.addEventListener("pointerup", onUp);
     track.addEventListener("pointercancel", onUp);
     track.addEventListener("click", onClick, true);
-    frame = requestAnimationFrame(tick);
+    reduceMotion.addEventListener?.("change", scheduleFrame);
+    document.addEventListener("visibilitychange", scheduleFrame);
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      reduceMotion.removeEventListener?.("change", scheduleFrame);
+      document.removeEventListener("visibilitychange", scheduleFrame);
       stepRef.current = null;
       track.removeEventListener("touchstart", onTouch);
       track.removeEventListener("touchend", onTouch);
@@ -674,21 +698,19 @@ export default function LandingPage() {
   useEffect(() => {
     const page = pageRef.current;
     if (!page || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const viewportHeight = window.innerHeight;
-    const targets = [...page.querySelectorAll(".section-intro, .craft-strip__item, .showcase-rail, .process-card, .mode-card, .pricing-card, .faq-heading, .kinetic-section__copy, .breathing-section__copy")]
-      .filter((target) => target.getBoundingClientRect().top >= viewportHeight);
+    const targets = page.querySelectorAll(".section-intro, .craft-strip__item, .showcase-rail, .process-card, .mode-card, .pricing-card, .faq-heading, .kinetic-section__copy, .breathing-section__copy");
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-revealed");
-          observer.unobserve(entry.target);
+        const { target, isIntersecting, boundingClientRect, rootBounds } = entry;
+        if (!isIntersecting && rootBounds && boundingClientRect.top >= rootBounds.bottom) {
+          target.classList.add("reveal-on-scroll");
+        } else {
+          if (target.classList.contains("reveal-on-scroll")) target.classList.add("is-revealed");
+          observer.unobserve(target);
         }
       });
     }, { threshold: 0.08 });
-    targets.forEach((target) => {
-      target.classList.add("reveal-on-scroll");
-      observer.observe(target);
-    });
+    targets.forEach((target) => observer.observe(target));
     return () => {
       observer.disconnect();
       targets.forEach((target) => target.classList.remove("reveal-on-scroll", "is-revealed"));

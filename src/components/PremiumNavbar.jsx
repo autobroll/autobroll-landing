@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../styles/language-switch.css";
 import { APP_URL } from "../data/landingContent";
 import { useLanguage } from "../i18n/LanguageProvider";
@@ -6,7 +6,7 @@ import { useLanguage } from "../i18n/LanguageProvider";
 const AUTOBROLL_LOGO_URL = "/AutoBroll%20blanc%20alpha.png";
 
 export default function PremiumNavbar({ links, brandHref = "#top" }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const { language, setLanguage } = useLanguage();
 
@@ -27,14 +27,19 @@ export default function PremiumNavbar({ links, brandHref = "#top" }) {
 
   useEffect(() => {
     const closeOnEscape = (event) => {
-      if (event.key === "Escape") setIsOpen(false);
+      const menu = menuRef.current;
+      if (event.key !== "Escape" || !menu?.open) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
     };
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, []);
 
-  const closeMenu = () => setIsOpen(false);
+  const closeMenu = () => {
+    if (menuRef.current) menuRef.current.open = false;
+  };
 
   return (
     <header className={`site-header${isScrolled ? " site-header--scrolled" : ""}`}>
@@ -77,35 +82,25 @@ export default function PremiumNavbar({ links, brandHref = "#top" }) {
           <a href={APP_URL} className="button button--primary button--nav">
             Start creating
           </a>
-          <button
-            className="menu-toggle"
-            type="button"
-            aria-label={isOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={isOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setIsOpen((current) => !current)}
-          >
-            <span />
-            <span />
-          </button>
+          <details className="mobile-navigation" ref={menuRef} suppressHydrationWarning>
+            <summary className="menu-toggle" aria-label="Mobile navigation" aria-controls="mobile-navigation">
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+            </summary>
+            <nav className="mobile-menu" id="mobile-navigation" aria-label="Mobile navigation">
+              {links.map((link) => (
+                <a key={link.label} href={link.href} onClick={closeMenu}>
+                  {link.label}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+              <a href={APP_URL} onClick={closeMenu}>
+                Log in
+                <span aria-hidden="true">↗</span>
+              </a>
+            </nav>
+          </details>
         </div>
-
-        <nav
-          className={`mobile-menu${isOpen ? " mobile-menu--open" : ""}`}
-          id="mobile-navigation"
-          aria-label="Mobile navigation"
-        >
-          {links.map((link) => (
-            <a key={link.label} href={link.href} onClick={closeMenu}>
-              {link.label}
-              <span aria-hidden="true">↗</span>
-            </a>
-          ))}
-          <a href={APP_URL} onClick={closeMenu}>
-            Log in
-            <span aria-hidden="true">↗</span>
-          </a>
-        </nav>
       </div>
     </header>
   );

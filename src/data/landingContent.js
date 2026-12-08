@@ -5,8 +5,7 @@ export const APP_URL = "https://app.autobroll.io";
 // r2.dev URLs are rate-limited and skip the Cloudflare cache.
 export const HERO_VIDEO_URL =
   "https://pub-29017a168d3a4edc87594d9ff9c1f185.r2.dev/Images-Pages/Landing%20Page/Galerie%20Avant%20et%20Apres/Video%20Dynamic%20Text%20Immo%2060%20Fps.mp4";
-// Optional: a still frame (JPG/WebP) shown while the video loads or when autoplay is blocked.
-export const HERO_POSTER_URL = "";
+export const HERO_POSTER_URL = "/hero-punch-text.webp";
 
 export const navLinks = [
   { label: "Showcase", href: "#showcase" },

@@ -1,8 +1,15 @@
-/* The homepage is a full-width canvas. Other product pages keep their own layout. */
+/* Keep the browser's viewport as the homepage scroll container. */
+.landing-document body { overflow: visible; }
 .premium-landing {
   --page-gutter: clamp(24px, 5vw, 112px);
   --section-space: clamp(88px, 9vw, 180px);
   background: #05070d;
+  overflow: clip;
+}
+
+.premium-landing .ambient-bg__noise {
+  opacity: 1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.028) 0.6px, transparent 0.7px);
 }
 
 .premium-landing .page-content {
@@ -70,8 +77,8 @@
   animation-delay: -7s;
   animation-direction: alternate-reverse;
 }
-.premium-landing .hero-preview-stage[data-moving="false"] .hero-preview-glow::before,
-.premium-landing .hero-preview-stage[data-moving="false"] .hero-preview-glow::after {
+.premium-landing .hero-preview-stage:not([data-moving="true"]) .hero-preview-glow::before,
+.premium-landing .hero-preview-stage:not([data-moving="true"]) .hero-preview-glow::after {
   animation-play-state: paused;
 }
 .premium-landing .hero-preview { transform: perspective(1800px) rotateY(-5deg) rotateX(2deg); border-radius: 18px; border-color: #e6bd682e; box-shadow: 0 40px 100px #0008, 0 0 100px #e6bd680a; }
@@ -228,9 +235,9 @@
 
 .premium-landing .reveal-on-scroll { opacity: 0; translate: 0 26px; transition: opacity 800ms ease, translate 900ms cubic-bezier(.2,.7,.2,1); }
 .premium-landing .reveal-on-scroll.is-revealed { opacity: 1; translate: 0 0; }
-.motion-scene[data-moving="false"] *,
-.motion-scene[data-moving="false"] *::before,
-.motion-scene[data-moving="false"] *::after { animation-play-state: paused !important; }
+.motion-scene:not([data-moving="true"]) *,
+.motion-scene:not([data-moving="true"]) *::before,
+.motion-scene:not([data-moving="true"]) *::after { animation-play-state: paused !important; }
 
 @keyframes studio-orbit { to { transform: rotate(360deg); } }
 @keyframes logo-light-trace { to { stroke-dashoffset: -100; } }
@@ -454,22 +461,20 @@
   aspect-ratio: 16 / 9;
   background: radial-gradient(ellipse at 70% 40%, #e6bd680f, transparent 60%), #080b12;
 }
+.hero-product__screen img,
 .hero-product__screen video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.hero-product__screen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 45%, #141c2a, #080b12 70%);
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity 700ms ease;
+.hero-product__screen video {
+  opacity: 0;
+  transition: opacity 200ms ease;
 }
-.hero-product__screen.is-ready::after { opacity: 0; }
+.hero-product__screen.is-playing video { opacity: 1; }
 
 /* Floating chips echo what the video is doing. */
 .hero-chip {
@@ -500,8 +505,8 @@
 .hero-chip--punch { left: -5%; bottom: 12%; }
 .hero-chip--sfx { right: -4%; top: 7%; animation-delay: -4s; }
 .hero-chip .mini-wave { height: 26px; width: 40px; }
-.hero-product-stage[data-moving="false"] .hero-chip,
-.hero-product-stage[data-moving="false"] .mini-wave i { animation-play-state: paused; }
+.hero-product-stage:not([data-moving="true"]) .hero-chip,
+.hero-product-stage:not([data-moving="true"]) .mini-wave i { animation-play-state: paused; }
 
 /* No entrance animation on the hero: the headline, buttons and video must be
    visible on the very first paint (iOS Safari can hold delayed animations at
@@ -660,6 +665,12 @@
 }
 
 @media (max-width: 960px) {
+  .landing-document { scroll-behavior: auto; }
+  .premium-landing .site-header::before,
+  .premium-landing .hero-chip {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
   .premium-landing .hero-section--product { grid-template-columns: minmax(0, 1fr); }
   .premium-landing .hero-section--product .hero-copy h1 { font-size: clamp(2.9rem, 9.5vw, 4.8rem); }
   .hero-product { transform: none; border-radius: 12px; }
