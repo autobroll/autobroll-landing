@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AmbientBackground from "./components/AmbientBackground";
 import PremiumNavbar from "./components/PremiumNavbar";
 import VideoCard from "./components/VideoCard";
@@ -55,15 +55,48 @@ function SectionIntro({ eyebrow, title, text, align = "left", aside }) {
 }
 
 function HeroPreview() {
-  const stageRef = useRef(null);
   const videoRef = useRef(null);
-  const [hasPlayed, setHasPlayed] = useState(false);
+  const allowAutoplay = useRef(true);
+  const manuallyStarted = useRef(false);
+  const playbackAttempt = useRef(0);
+  const [playback, setPlayback] = useState("paused");
+
+  const playPreview = useCallback((fromButton = false) => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (fromButton) {
+      allowAutoplay.current = true;
+      manuallyStarted.current = true;
+      setPlayback("loading");
+    }
+
+    const attempt = ++playbackAttempt.current;
+    video.muted = true;
+    if (!video.hasAttribute("src")) video.src = HERO_VIDEO_URL;
+    else if (video.error) video.load();
+
+    // Keep play() in the button's click handler when Safari requires a gesture.
+    video.play().catch((error) => {
+      if (attempt !== playbackAttempt.current) return;
+      if (error.name === "AbortError") {
+        setPlayback("paused");
+        return;
+      }
+      allowAutoplay.current = false;
+      setPlayback(!fromButton && error.name === "NotAllowedError" ? "paused" : "error");
+    });
+  }, []);
+
+  const pausePreview = useCallback(() => {
+    playbackAttempt.current++;
+    videoRef.current?.pause();
+    setPlayback((current) => current === "error" ? current : "paused");
+  }, []);
 
   // Play only while visible, pause in background tabs and for reduced motion.
   useEffect(() => {
     const video = videoRef.current;
-    const stage = stageRef.current;
-    if (!video || !stage) return undefined;
+    if (!video) return undefined;
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const minimumVisibleRatio = 0.2;
     let isVisible = false;
@@ -71,16 +104,14 @@ function HeroPreview() {
 
     const syncPlayback = () => {
       cancelAnimationFrame(playbackFrame);
-      const shouldMove = isVisible && !document.hidden && !mediaQuery.matches;
-      stage.dataset.moving = String(shouldMove);
-      if (!shouldMove) {
-        video.pause();
+      const shouldPlay = isVisible && !document.hidden && allowAutoplay.current
+        && (!mediaQuery.matches || manuallyStarted.current);
+      if (!shouldPlay) {
+        if (!video.paused) pausePreview();
         return;
       }
-      // Let the visible page paint before starting the network and decoder work.
       playbackFrame = requestAnimationFrame(() => {
-        if (!video.hasAttribute("src")) video.src = HERO_VIDEO_URL;
-        if (video.paused) video.play().catch(() => {});
+        if (allowAutoplay.current && video.paused) playPreview();
       });
     };
 
@@ -90,19 +121,38 @@ function HeroPreview() {
     }, { threshold: minimumVisibleRatio });
     observer.observe(video);
 
-    syncPlayback();
     mediaQuery.addEventListener?.("change", syncPlayback);
     document.addEventListener("visibilitychange", syncPlayback);
     return () => {
+      playbackAttempt.current++;
       cancelAnimationFrame(playbackFrame);
       observer.disconnect();
       mediaQuery.removeEventListener?.("change", syncPlayback);
       document.removeEventListener("visibilitychange", syncPlayback);
     };
-  }, []);
+  }, [pausePreview, playPreview]);
+
+  const isPlaying = playback === "playing";
+  const isLoading = playback === "loading";
+  const showPause = isPlaying || isLoading;
+  const playbackLabel = {
+    playing: "Pause preview",
+    loading: "Cancel loading preview",
+    paused: "Play preview",
+    error: "Retry preview",
+  }[playback];
+
+  const togglePlayback = () => {
+    if (showPause) {
+      allowAutoplay.current = false;
+      pausePreview();
+    } else {
+      playPreview(true);
+    }
+  };
 
   return (
-    <div className="hero-preview-stage hero-product-stage" ref={stageRef}>
+    <div className="hero-preview-stage hero-product-stage" data-moving={isPlaying}>
       <div className="hero-preview-glow" aria-hidden="true" />
 
       <div className="hero-product" aria-label="Autobroll Punch Text workspace in action">
@@ -116,20 +166,47 @@ function HeroPreview() {
           <span className="preview-status"><i /> Live in the studio</span>
         </div>
 
-        <div className={`hero-product__screen${hasPlayed ? " is-playing" : ""}`}>
-          <img src={HERO_POSTER_URL} alt="" width="960" height="540" loading="lazy" decoding="async" />
+        <div className="hero-product__screen">
           <video
+            id="hero-preview-video"
             ref={videoRef}
+            poster={HERO_POSTER_URL}
             muted
             loop
             playsInline
             preload="none"
             disablePictureInPicture
             disableRemotePlayback
-            onPlaying={() => setHasPlayed(true)}
-            onError={() => setHasPlayed(false)}
+            onPlaying={(event) => {
+              if (!event.currentTarget.paused) setPlayback("playing");
+            }}
+            onPause={(event) => {
+              if (event.currentTarget.paused) setPlayback((current) => current === "error" ? current : "paused");
+            }}
+            onError={(event) => {
+              if (!event.currentTarget.error) return;
+              playbackAttempt.current++;
+              allowAutoplay.current = false;
+              setPlayback("error");
+            }}
             aria-label="Applying a premium Punch Text caption style in one click inside Autobroll"
           />
+          <button
+            type="button"
+            className={`hero-product__playback${isPlaying ? " hero-product__playback--corner" : ""}`}
+            aria-label={playbackLabel}
+            aria-controls="hero-preview-video"
+            onClick={togglePlayback}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {showPause ? <path d="M8 5h3v14H8zM14 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
+            </svg>
+          </button>
+          {(isLoading || playback === "error") && (
+            <p className="hero-product__playback-status" role="status">
+              {isLoading ? "Loading preview…" : "The preview couldn’t load. Try again."}
+            </p>
+          )}
         </div>
       </div>
 
