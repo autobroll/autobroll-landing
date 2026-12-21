@@ -227,6 +227,10 @@ const copy = {
   },
 };
 
+export function cookieSettingsLabel(language) {
+  return (language?.toLowerCase().startsWith("fr") ? copy.fr : copy.en).settings;
+}
+
 const revocationStorageKey = "autobroll-marketing-revocations";
 
 function saveRevocations() {
@@ -258,28 +262,40 @@ async function retryRevocations(apiBase) {
 export function mountMarketing({ apiBase, app = false }) {
   if (document.querySelector(".ab-cookie-preferences")) return;
   const container = document.createElement("div");
-  container.className = "ab-cookie-preferences";
-  container.innerHTML = '<button type="button" class="ab-cookie-settings" aria-expanded="false" aria-controls="ab-cookie-banner"></button>'
-    + '<section id="ab-cookie-banner" class="ab-cookie-banner" aria-labelledby="ab-cookie-title" hidden>'
+  container.className = app ? "ab-cookie-preferences ab-cookie-preferences--app" : "ab-cookie-preferences";
+  container.hidden = true;
+  container.innerHTML = '<section id="ab-cookie-banner" class="ab-cookie-banner" aria-labelledby="ab-cookie-title">'
     + '<h2 id="ab-cookie-title"></h2><p></p><div class="ab-cookie-actions">'
     + '<button type="button"></button><button type="button"></button></div></section>';
-  const [settings, banner] = container.children;
+  const banner = container.firstElementChild;
   const [title, description, actions] = banner.children;
   const [accept, reject] = actions.children;
-  document.body.append(container);
+  let bannerOpen = false;
+  let opener = null;
+  if (app) document.body.prepend(container);
+  else document.body.append(container);
 
   function renderLanguage() {
     const text = document.documentElement.lang.toLowerCase().startsWith("fr") ? copy.fr : copy.en;
-    settings.textContent = text.settings;
     title.textContent = text.title;
     description.textContent = text.text;
     accept.textContent = text.accept;
     reject.textContent = text.reject;
   }
 
+  function updateBannerVisibility() {
+    container.hidden = !bannerOpen || (app && isRenderSurface(new URL(window.location.href)));
+  }
+
   function openBanner(open) {
-    banner.hidden = !open;
-    settings.setAttribute("aria-expanded", String(open));
+    bannerOpen = open;
+    updateBannerVisibility();
+  }
+
+  function closeBanner() {
+    openBanner(false);
+    opener?.focus();
+    opener = null;
   }
 
   function choose(accepted) {
@@ -298,21 +314,23 @@ export function mountMarketing({ apiBase, app = false }) {
       }
     }
     lastChoice = readCookie(consentCookie);
-    openBanner(false);
-    settings.focus();
+    closeBanner();
     trackPageView(app);
   }
 
-  settings.addEventListener("click", () => {
-    openBanner(banner.hidden);
-    if (!banner.hidden) accept.focus();
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a.ab-cookie-settings");
+    if (!link) return;
+    event.preventDefault();
+    opener = link;
+    openBanner(true);
+    if (!container.hidden) accept.focus();
   });
   accept.addEventListener("click", () => choose(true));
   reject.addEventListener("click", () => choose(false));
   banner.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      openBanner(false);
-      settings.focus();
+    if (event.key === "Escape" && (hasMarketingConsent() || readCookie(consentCookie) === "refused")) {
+      closeBanner();
     }
   });
 
@@ -321,12 +339,13 @@ export function mountMarketing({ apiBase, app = false }) {
   let lastChoice = readCookie(consentCookie);
   openBanner(!hasMarketingConsent() && lastChoice !== "refused");
   function refresh() {
-    container.hidden = app && isRenderSurface(new URL(window.location.href));
     const choice = readCookie(consentCookie);
     if (choice !== lastChoice) {
       lastChoice = choice;
-      openBanner(!hasMarketingConsent() && choice !== "refused");
+      bannerOpen = !hasMarketingConsent() && choice !== "refused";
+      opener = null;
     }
+    updateBannerVisibility();
     trackPageView(app);
   }
   try {

@@ -1,3 +1,4 @@
+import CookieSettingsLink from "./components/CookieSettingsLink.jsx";
 import { useEffect, useRef } from "react";
 import AmbientBackground from "./components/AmbientBackground";
 import PremiumNavbar from "./components/PremiumNavbar";
@@ -177,6 +178,7 @@ function Footer() {
           <span>Company</span>
           <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
           <a href="/">Autobroll home</a>
+          <CookieSettingsLink />
         </div>
       </div>
       <div className="site-footer__bottom">
