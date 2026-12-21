@@ -1,3 +1,4 @@
+import { startLandingMarketing } from "./marketing/landing.js";
 import { LanguageProvider } from "./i18n/LanguageProvider";
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -11,3 +12,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </LanguageProvider>
   </React.StrictMode>,
 );
+
+startLandingMarketing();
