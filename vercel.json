@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/:kind(r|d|s)/:token([\\w-]+)",
+      "destination": "https://app.autobroll.io/:kind/:token",
+      "permanent": false
+    }
+  ]
+}
